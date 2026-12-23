@@ -26,6 +26,12 @@ export function loadConfig(): AppConfig {
     throw new Error('JWT_SECRET é obrigatório em ambiente de produção.');
   }
 
+  const demoUserPassword = process.env.DEMO_USER_PASSWORD ?? (nodeEnv === 'production' ? '' : 'Demo@2026!');
+
+  if (nodeEnv === 'production' && (!demoUserPassword || demoUserPassword === 'Demo@2026!')) {
+    throw new Error('DEMO_USER_PASSWORD forte e diferente da senha de demonstração é obrigatória em ambiente de produção.');
+  }
+
   return {
     port: Number(process.env.BACKEND_PORT ?? process.env.PORT ?? 3000),
     nodeEnv,
@@ -35,7 +41,7 @@ export function loadConfig(): AppConfig {
     clinicOpenHour: process.env.CLINIC_OPEN_HOUR ?? '08:00',
     clinicCloseHour: process.env.CLINIC_CLOSE_HOUR ?? '18:00',
     demoUserEmail: process.env.DEMO_USER_EMAIL ?? 'recepcao@clinica-demo.local',
-    demoUserPassword: process.env.DEMO_USER_PASSWORD ?? 'Demo@2026!',
+    demoUserPassword,
     demoUserName: process.env.DEMO_USER_NAME ?? 'Recepção Demo',
     loginRateLimitMax: Number(process.env.LOGIN_RATE_LIMIT_MAX ?? 10),
     loginRateLimitWindowMs: Number(process.env.LOGIN_RATE_LIMIT_WINDOW_MS ?? 15 * 60 * 1000),
