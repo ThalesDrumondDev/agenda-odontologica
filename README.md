@@ -105,7 +105,7 @@ Acesse em `http://localhost:4200`.
 ### Login de demonstração (ambiente local)
 
 - **E-mail:** `recepcao@clinica-demo.local`
-- **Senha:** definida em `DEMO_USER_PASSWORD` no `.env` (no modo desenvolvimento local sem `.env`, o fallback é `Demo@2026!`)
+- **Senha:** definida em `DEMO_USER_PASSWORD` no `.env`. Somente no desenvolvimento local sem `.env` existe um fallback de demonstração (`Demo@2026!`); em produção (`NODE_ENV=production`) o sistema **recusa iniciar** sem uma senha forte e diferente dessa, assim como já faz com o `JWT_SECRET`.
 
 ---
 
@@ -141,6 +141,7 @@ npm run test:e2e
 | Backend | Antes da abertura ou passando do fechamento | `400 Bad Request` |
 | Backend | Remarcar para horário ocupado / livre | `409 Conflict` / `200 OK` |
 | Backend | Resumo do painel inicial | Retorna atendimentos de hoje, faltas da semana e próximos horários livres |
+| Backend | Produção sem `DEMO_USER_PASSWORD` ou com a senha demo pública | Recusa iniciar com erro claro |
 | E2E | Login → cadastrar paciente → agendar → conflito → cancelar | Fluxo completo validado no navegador com alerta de conflito visível |
 
 ---
@@ -152,7 +153,7 @@ Pensado para rodar leve em um notebook antigo (8 GB RAM, HD mecânico), acessív
 ### 1. Instalar e subir
 
 ```bash
-git clone https://github.com/SEU_USUARIO/agenda-odontologica.git
+git clone https://github.com/ThalesDrumondDev/agenda-odontologica.git
 cd agenda-odontologica
 cp .env.example .env
 # No .env:
@@ -195,16 +196,6 @@ Use apenas placeholders ou o domínio da sua rede privada — **nunca** fixe sen
 
 ---
 
-## Espaço para prints das telas principais
-
-<!-- Adicione os prints na pasta docs/ e referencie aqui -->
-- **Login:** `![Tela de login](docs/print-login.png)`
-- **Painel inicial:** `![Painel inicial](docs/print-painel.png)`
-- **Agenda (Dia/Semana):** `![Agenda](docs/print-agenda.png)`
-- **Pacientes:** `![Pacientes](docs/print-pacientes.png)`
-
----
-
 ## Decisões técnicas, limitações honestas e melhorias futuras
 
 **Decisões técnicas:**
@@ -222,3 +213,9 @@ Use apenas placeholders ou o domínio da sua rede privada — **nunca** fixe sen
 - Bloqueio de férias/feriados e pausas de almoço por profissional.
 - Exportação de agenda e confirmação automática de consultas.
 - Migração opcional para PostgreSQL via camada de repositório caso escale.
+
+---
+
+## Licença
+
+Este projeto está licenciado sob a [licença MIT](LICENSE).
