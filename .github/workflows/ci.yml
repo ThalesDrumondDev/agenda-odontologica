@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend — Build e Testes
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+  frontend:
+    name: Frontend — Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  e2e:
+    name: E2E — Playwright
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Instalar dependências
+        run: |
+          cd backend && npm ci && npm run build
+          cd ../frontend && npm ci
+          cd ../e2e && npm ci && npx playwright install --with-deps chromium
+      - name: Subir backend e frontend e executar Playwright
+        env:
+          NODE_ENV: test
+          BACKEND_PORT: 3000
+          DB_PATH: /tmp/agenda-ci.db
+          JWT_SECRET: ci-only-temporary-secret
+          CORS_ORIGIN: http://localhost:4200
+          DEMO_USER_EMAIL: recepcao@clinica-demo.local
+          DEMO_USER_PASSWORD: Demo@2026!
+        run: |
+          node backend/dist/server.js &
+          BACK_PID=$!
+          (cd frontend && npx ng serve --proxy-config proxy.conf.json --port 4200) &
+          FRONT_PID=$!
+          trap "kill $BACK_PID $FRONT_PID 2>/dev/null || true" EXIT
+
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/api/health >/dev/null && curl -sf http://127.0.0.1:4200/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          cd e2e && npm run test:e2e
