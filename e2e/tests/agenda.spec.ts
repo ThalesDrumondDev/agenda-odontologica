@@ -40,21 +40,22 @@ test('fluxo principal: login, cadastrar paciente, agendar, conflito e cancelar',
   await page.getByRole('link', { name: 'Agenda', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Agenda' })).toBeVisible();
   await page.getByRole('button', { name: '+ Novo agendamento' }).click();
-  await page.getByLabel('Paciente').selectOption({ label: patientName });
-  await page.getByLabel('Data').fill(date);
-  await page.getByLabel('Horário').fill(startTime);
-  await page.getByRole('button', { name: 'Confirmar agendamento' }).click();
+  const modal = page.locator('.modal-card');
+  await modal.getByLabel('Paciente').selectOption({ label: patientName });
+  await modal.getByLabel('Data', { exact: true }).fill(date);
+  await modal.getByLabel('Horário', { exact: true }).fill(startTime);
+  await modal.getByRole('button', { name: 'Confirmar agendamento' }).click();
   await expect(page.getByText(/Agendado:/i)).toBeVisible();
   await expect(page.getByRole('row', { name: new RegExp(patientName) })).toBeVisible();
 
   // 4. Tentar agendar no mesmo horário e profissional -> ver erro de conflito
   await page.getByRole('button', { name: '+ Novo agendamento' }).click();
-  await page.getByLabel('Paciente').selectOption({ label: patientName });
-  await page.getByLabel('Data').fill(date);
-  await page.getByLabel('Horário').fill(startTime);
-  await page.getByRole('button', { name: 'Confirmar agendamento' }).click();
-  await expect(page.getByRole('alert')).toContainText(/Conflito de horário/i);
-  await page.getByRole('button', { name: 'Fechar' }).click();
+  await modal.getByLabel('Paciente').selectOption({ label: patientName });
+  await modal.getByLabel('Data', { exact: true }).fill(date);
+  await modal.getByLabel('Horário', { exact: true }).fill(startTime);
+  await modal.getByRole('button', { name: 'Confirmar agendamento' }).click();
+  await expect(modal.getByRole('alert')).toContainText(/Conflito de horário/i);
+  await modal.getByRole('button', { name: 'Fechar' }).click();
 
   // 5. Cancelar agendamento e confirmar status atualizado
   const row = page.getByRole('row', { name: new RegExp(patientName) });
