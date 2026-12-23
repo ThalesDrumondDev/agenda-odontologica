@@ -37,7 +37,7 @@ test('fluxo principal: login, cadastrar paciente, agendar, conflito e cancelar',
   await expect(page.getByText(patientName)).toBeVisible();
 
   // 3. Criar agendamento
-  await page.getByRole('link', { name: 'Agenda' }).click();
+  await page.getByRole('link', { name: 'Agenda', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Agenda' })).toBeVisible();
   await page.getByRole('button', { name: '+ Novo agendamento' }).click();
   await page.getByLabel('Paciente').selectOption({ label: patientName });
