@@ -1,0 +1,55 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: agenda-odonto-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      BACKEND_PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET no arquivo .env}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:${APP_PORT:-8080}}
+      DB_PATH: /app/data/agenda.db
+      CLINIC_OPEN_HOUR: ${CLINIC_OPEN_HOUR:-08:00}
+      CLINIC_CLOSE_HOUR: ${CLINIC_CLOSE_HOUR:-18:00}
+      CLINIC_TIMEZONE: ${CLINIC_TIMEZONE:-America/Sao_Paulo}
+      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-recepcao@clinica-demo.local}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:?Defina DEMO_USER_PASSWORD no arquivo .env}
+      DEMO_USER_NAME: ${DEMO_USER_NAME:-Recepção Demo}
+    volumes:
+      - sqlite_data:/app/data
+    networks:
+      - internal
+    # Não expõe portas para fora: acessível somente pelo container frontend na rede interna
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: agenda-odonto-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:${APP_PORT:-8080}:80"
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  sqlite_data:
+
+networks:
+  internal:
+    driver: bridge
