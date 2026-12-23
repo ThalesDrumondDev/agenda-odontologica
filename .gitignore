@@ -1,0 +1,44 @@
+# Dependências
+node_modules/
+**/node_modules/
+
+# Builds e saídas geradas
+dist/
+**/dist/
+.angular/
+**/.angular/
+tmp/
+out-tsc/
+
+# Banco de dados local (SQLite) e volumes
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Testes e Playwright
+coverage/
+playwright-report/
+test-results/
+e2e/playwright-report/
+e2e/test-results/
+
+# Logs e backups
+*.log
+*.bak
+logs/
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
