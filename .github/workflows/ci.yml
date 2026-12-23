@@ -53,7 +53,7 @@ jobs:
         run: |
           cd backend && npm ci && npm run build
           cd ../frontend && npm ci
-          cd ../e2e && npm ci && npx playwright install --with-deps chromium
+          cd ../e2e && npm install --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Subir backend e frontend e executar Playwright
         env:
           NODE_ENV: test
